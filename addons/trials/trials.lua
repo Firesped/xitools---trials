@@ -88,53 +88,53 @@ local defaultConfig = T{
 
 local displayOrder = T{
     16735,
-	16793,
-	16892,
-	16952,
-	17456,
-	17507,
-	17527,
-	17616,
-	17654,
-	17773,
-	17815,
-	17933,
-	18144,
-	18146,
-	17451,
-	17509,
-	17589,
-	17699,
-	17793,
-	17827,
-	17944,
-	18005,
-	18053,
-	18097,
-	18217,
-	18378,
-	17207,
-	17275,
-	17744,
-	18753,
-	18034,
-	18944,
-	17956,
-	18592,
-	18754,
-	18719,
-	18589,
-	19102,
-	18720,
-	18120,
-	18426,
-	18590,
-	18492,
-	18003,
-	17742,
-	18851,
-	17743,
-	18443,
+    16793,
+    16892,
+    16952,
+    17456,
+    17507,
+    17527,
+    17616,
+    17654,
+    17773,
+    17815,
+    17933,
+    18144,
+    18146,
+    17451,
+    17509,
+    17589,
+    17699,
+    17793,
+    17827,
+    17944,
+    18005,
+    18053,
+    18097,
+    18217,
+    18378,
+    17207,
+    17275,
+    17744,
+    18753,
+    18034,
+    18944,
+    17956,
+    18592,
+    18754,
+    18719,
+    18589,
+    19102,
+    18720,
+    18120,
+    18426,
+    18590,
+    18492,
+    18003,
+    17742,
+    18851,
+    17743,
+    18443,
 }
 
 local config = settings.load(defaultConfig)
@@ -215,7 +215,11 @@ ashita.events.register('unload', 'unload', function()
 end)
 
 ashita.events.register('d3d_present', 'd3d_present', function()
-    if config.isVisible[1] and imgui.Begin('trials', config.isVisible) then
+    if not config.isVisible[1] then
+        return
+    end
+
+    if imgui.Begin('trials', config.isVisible) then
         imgui.PushStyleVar(ImGuiStyleVar_CellPadding, { 10, 3 })
         if imgui.BeginTable('xitools.week.summary', 2, tableFlags) then
             for _, id in ipairs(displayOrder) do
@@ -233,8 +237,8 @@ ashita.events.register('d3d_present', 'd3d_present', function()
         end
 
         imgui.PopStyleVar()
-        imgui.End()
     end
+    imgui.End()
 end)
 
 ashita.events.register('packet_in', 'packet_in', function(e)
@@ -251,6 +255,17 @@ ashita.events.register('command', 'command', function(e)
     local args = e.command:args()
 
     if args[1] == '/trials' then
-        config.isVisible[1] = not config.isVisible[1]
+        if args[2] == 'status' or args[2] == 'main' then
+            local weaponId = GetMainHand()
+            local trial = config.weapons[weaponId]
+
+            if trial ~= nil then
+                AshitaCore:GetChatManager():AddChatMessage(207, false, string.format('[trials] %s: %i / %i', trial.Name, trial.Cur, trial.Max))
+            else
+                AshitaCore:GetChatManager():AddChatMessage(207, false, '[trials] Your current main-hand weapon is not a tracked trial weapon.')
+            end
+        else
+            config.isVisible[1] = not config.isVisible[1]
+        end
     end
 end)
